@@ -475,6 +475,7 @@ class duplicateKiller_Deactivation_Feedback {
 			'FluentForms_page',
 			'MetForm_page',
 			'SureForms_page',
+			'Kadence_page',
 			'WooCommerce_page',
 		);
 
@@ -513,6 +514,27 @@ class duplicateKiller_Deactivation_Feedback {
 								'%s [type: %s]',
 								$feature_key,
 								$field_types[$feature_key]
+							);
+						}
+					}
+				}
+				if (
+					'Kadence_page' === $option_name &&
+					! empty( $enabled_features ) &&
+					function_exists( 'duplicateKiller_kadence_get_schema' ) &&
+					isset( $settings['form_id'] ) &&
+					is_scalar( $settings['form_id'] )
+				) {
+					$schema = duplicateKiller_kadence_get_schema(
+						absint( $settings['form_id'] )
+					);
+
+					foreach ( $enabled_features as $feature_index => $feature_key ) {
+						if ( isset( $schema[ $feature_key ]['type'] ) ) {
+							$enabled_features[ $feature_index ] = sprintf(
+								'%s [type: %s]',
+								$feature_key,
+								$schema[ $feature_key ]['type']
 							);
 						}
 					}
@@ -642,6 +664,7 @@ class duplicateKiller_Deactivation_Feedback {
 		delete_option('FluentForms_page');
 		delete_option( 'MetForm_page' );
 		delete_option( 'SureForms_page' );
+		delete_option( 'Kadence_page' );
 		delete_option('DuplicateKillerSettings');
 		delete_option('duplicatekillerpro_license_options');
 		delete_option('duplicate_killer_elementor_debug_logs');

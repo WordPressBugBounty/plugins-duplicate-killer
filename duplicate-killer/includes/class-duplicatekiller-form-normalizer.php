@@ -479,6 +479,97 @@ class DuplicateKiller_Form_Normalizer {
 
 		return $data;
 	}
+	/**
+	 * Identify a Kadence Advanced Form using its native form post ID.
+	 */
+	public static function kadence( int $form_id, array $data ): array {
+		return array(
+			'plugin'     => 'Kadence',
+			'form_id'    => $form_id,
+			'field_keys' => array_keys( $data ),
+		);
+	}
+
+	/**
+	 * Normalize processed fields without changing their native names.
+	 */
+	public static function kadence_data(
+		array $fields,
+		bool $for_storage = false
+	): array {
+		$data = array();
+
+		$types = array(
+			'text',
+			'email',
+			'telephone',
+			'tel',
+			'number',
+			'url',
+			'textarea',
+			'date',
+			'time',
+			'select',
+			'radio',
+			'checkbox',
+		);
+
+		foreach ( $fields as $field ) {
+			if (
+				! is_array( $field ) ||
+				! isset( $field['name'], $field['type'], $field['value'] ) ||
+				! is_string( $field['name'] ) ||
+				'' === $field['name'] ||
+				! is_string( $field['type'] ) ||
+				! is_scalar( $field['value'] )
+			) {
+				continue;
+			}
+
+			$name  = $field['name'];
+			$type  = $field['type'];
+			$value = (string) $field['value'];
+
+			// Store only completed upload URLs. Never copy files or temporary paths.
+			if ( 'file' === $type && $for_storage ) {
+				$urls = array();
+
+				foreach ( explode( ', ', $value ) as $url ) {
+					$url = esc_url_raw(
+						$url,
+						array( 'http', 'https' )
+					);
+
+					if (
+						'' !== $url &&
+						in_array(
+							strtolower(
+								(string) wp_parse_url( $url, PHP_URL_SCHEME )
+							),
+							array( 'http', 'https' ),
+							true
+						)
+					) {
+						$urls[] = $url;
+					}
+				}
+
+				$data[ $name ] = $urls;
+				continue;
+			}
+
+			// Do not collect CAPTCHA, password, hidden, or unknown field types.
+			if ( ! in_array( $type, $types, true ) ) {
+				continue;
+			}
+
+			$data[ $name ] = 'textarea' === $type
+				? sanitize_textarea_field( $value )
+				: sanitize_text_field( $value );
+		}
+
+		return $data;
+	}
 	public static function sureforms_data( array $form_data ): array {
 		$data = array();
 

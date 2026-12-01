@@ -168,6 +168,13 @@
 			: null;
 		}
 
+    if (providerKey === "kadence") {
+      var kadenceId = formEl.querySelector(
+        'input[name="_kb_adv_form_post_id"]'
+      );
+
+      return kadenceId ? intOrNull(kadenceId.value) : null;
+    }
     // Generic fallback: numeric from id, else safe id string
     var generic = formEl.getAttribute("id");
     return extractFirstNumber(generic) || (generic ? safeId(generic) : null);

@@ -1,13 +1,13 @@
 === Duplicate Killer – Prevent Duplicate Form Submissions ===
-Version: 1.7.9
+Version: 1.8.0
 Author: NIA
 Author URI: https://profiles.wordpress.org/wpnia/
 Contributors: wpnia
 Tags: woocommerce, duplicate orders, forminator, elementor forms, contact form 7
 Donate link: https://www.paypal.com/paypalme/wpnia
 Requires at least: 5.3
-Tested up to: 7.1.4
-Stable tag: 1.7.9
+Tested up to: 7.2
+Stable tag: 1.8.0
 Requires PHP: 5.6.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -160,10 +160,16 @@ No. Duplicate order protection and payment processing are different. Duplicate K
 6. WooCommerce duplicate order protection blocks accidental checkout retries, repeated clicks, and duplicate submissions.
 
 == Upgrade Notice ==
-= 1.7.9 =
-Updated WooCommerce settings with a responsive layout and clearer protection status. Existing settings remain unchanged.
+= 1.8.0 =
+Added Kadence Advanced Forms support. Choose one Kadence form to protect against duplicate submissions, with custom messages and submission details.
 
 == Changelog ==
+
+= 1.8.0 =
+* Added duplicate submission protection for Kadence Advanced Forms.
+* Added Classic Message and Modern Popup Mode for Kadence forms.
+* Added field labels and uploaded file links in submission details.
+* Added Kadence diagnostics.
 
 = 1.7.9 =
 * Updated the WooCommerce settings design.

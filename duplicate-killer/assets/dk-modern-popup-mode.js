@@ -1290,6 +1290,89 @@
 			})(forms[i]);
 		}
 	}
+	
+	// -------------------------------------------------------------------------
+	// Provider: Kadence Form (Adv). Native responses are siblings of the form.
+	// -------------------------------------------------------------------------
+	function initKadence() {
+		if (
+			!getItemsByProvider('kadence').length ||
+			typeof MutationObserver === 'undefined'
+		) {
+			return;
+		}
+
+		var forms = document.querySelectorAll('form.kb-advanced-form');
+
+		for (var i = 0; i < forms.length; i++) {
+			(function (form) {
+				var field = form.querySelector(
+					'input[name="_kb_adv_form_post_id"]'
+				);
+
+				var formId = field ? String(field.value) : '';
+				var wrapper = form.closest('.wp-block-kadence-advanced-form');
+				var lastOutput = null;
+				var lastMarker = '';
+
+				if (
+					!wrapper ||
+					form.parentElement !== wrapper ||
+					!getItemsByProvider('kadence').some(function (item) {
+						return String(item.formId) === formId;
+					})
+				) {
+					return;
+				}
+
+				function inspect() {
+					// Never inspect or hide an ancestor, a field, or another form.
+					var output = form.previousElementSibling;
+
+					if (
+						!output ||
+						!output.classList.contains('kb-adv-form-warning')
+					) {
+						return;
+					}
+
+					var item = findByMarker(
+						output.textContent,
+						'kadence',
+						formId
+					);
+
+					if (
+						!item ||
+						normalize(stripMarker(output.textContent, item)) !==
+							normalize(item.plain)
+					) {
+						restoreHiddenElement(output);
+						return;
+					}
+
+					hideElement(output, item);
+
+					if (
+						lastOutput !== output ||
+						lastMarker !== item.marker
+					) {
+						lastOutput = output;
+						lastMarker = item.marker;
+						openModal(item);
+					}
+				}
+
+				// Kadence creates a new response node for each failed submission.
+				new MutationObserver(inspect).observe(
+					wrapper,
+					{ childList: true }
+				);
+
+				inspect();
+			}(forms[i]));
+		}
+	}
 
 	// -------------------------------------------------------------------------
 	// Boot.
@@ -1306,6 +1389,7 @@
 		initNinjaForms();
 		initFormidable();
 		initSureForms();
+		initKadence();
 	}
 
 	if (document.readyState === 'loading') {

@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Duplicate Killer
- * Version: 1.7.9
+ * Version: 1.8.0
  * Description: Block duplicate form submissions by validating unique email, phone and text fields — without CAPTCHA.
  * Author: NIA
  * Author URI: https://profiles.wordpress.org/wpnia/
@@ -13,7 +13,7 @@
 	defined('ABSPATH') or die('You shall not pass!');
 	
 	define('DUPLICATEKILLER_PLUGIN',__FILE__);
-	define('DUPLICATEKILLER_VERSION','1.7.9');
+	define('DUPLICATEKILLER_VERSION','1.8.0');
 	define('DUPLICATEKILLER_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 	define('DUPLICATEKILLER_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 	
@@ -33,6 +33,7 @@
 	require_once DUPLICATEKILLER_PLUGIN_DIR.'/includes/functions_fluentforms.php';
 	require_once DUPLICATEKILLER_PLUGIN_DIR.'/includes/functions_metform.php';
 	require_once DUPLICATEKILLER_PLUGIN_DIR.'/includes/functions_sureforms.php';
+	require_once DUPLICATEKILLER_PLUGIN_DIR . '/includes/functions_kadence.php';
 	
 	require_once DUPLICATEKILLER_PLUGIN_DIR.'/includes/database.php';
 	require_once DUPLICATEKILLER_PLUGIN_DIR.'/includes/pro.php';
@@ -103,6 +104,7 @@
 			'FluentForms_page',
 			'MetForm_page',
 			'SureForms_page',
+			'Kadence_page',
 		) as $free_option_name
 	) {
 		add_filter( 'option_' . $free_option_name, 'duplicateKiller_free_one_form_option' );
@@ -558,6 +560,18 @@ function duplicateKiller_options() {
 				),
 			),
 		),
+		'Kadence_page' => array(
+			'title'          => 'Kadence Forms',
+			'description_cb' => 'duplicateKiller_kadence_description',
+			'validate_cb'    => 'duplicateKiller_kadence_validate_input',
+			'fields'         => array(
+				array(
+					'id'       => 'Kadence_forms',
+					'title'    => '',
+					'callback' => 'duplicateKiller_kadence_select_form_tag_callback',
+				),
+			),
+		),
 		'WooCommerce_page' => array(
 			'title' => 'WooCommerce',
 			'description_cb' => array( 'duplicateKiller_WooCommerce', 'render_section' ),
@@ -690,6 +704,7 @@ function duplicateKiller_display_page() {
 				'fluentforms',
 				'metform',
 				'sureforms',
+				'kadence',
 				'woocommerce',
 				'pro',
 				'support',
@@ -719,19 +734,24 @@ function duplicateKiller_display_page() {
 			
 			<a href="?page=duplicateKiller&tab=seventh" class="nav-tab <?php echo esc_attr($active_tab == 'seventh' ? 'nav-tab-active' : ''); ?>"><?php esc_html_e('Ninja Forms','duplicate-killer');?></a>
 			
-			<a href="?page=duplicateKiller&tab=fluentforms" class="nav-tab dk-nav-tab-new <?php echo esc_attr( $active_tab === 'fluentforms' ? 'nav-tab-active' : '' ); ?>">
-				<?php esc_html_e( 'Fluent Forms', 'duplicate-killer' ); ?>
-				<span class="dk-new-badge"><?php esc_html_e( 'New', 'duplicate-killer' ); ?></span>
+			<a href="?page=duplicateKiller&tab=fluentforms" class="nav-tab <?php echo esc_attr( $active_tab === 'fluentforms' ? 'nav-tab-active' : '' ); ?>">
+				<?php esc_html_e( 'Fluent Forms', 'duplicate-killer' ); ?>	
 			</a>
 			
-			<a href="?page=duplicateKiller&tab=metform" class="nav-tab dk-nav-tab-new <?php echo esc_attr( $active_tab === 'metform' ? 'nav-tab-active' : '' ); ?>">
+			<a href="?page=duplicateKiller&tab=metform" class="nav-tab <?php echo esc_attr( $active_tab === 'metform' ? 'nav-tab-active' : '' ); ?>">
 				<?php esc_html_e( 'MetForm', 'duplicate-killer' ); ?>
-				<span class="dk-new-badge"><?php esc_html_e( 'Beta', 'duplicate-killer' ); ?></span>
 			</a>
 			
-			<a href="?page=duplicateKiller&tab=sureforms" class="nav-tab dk-nav-tab-new <?php echo esc_attr( $active_tab === 'sureforms' ? 'nav-tab-active' : '' ); ?>">
+			<a href="?page=duplicateKiller&tab=sureforms" class="nav-tab <?php echo esc_attr( $active_tab === 'sureforms' ? 'nav-tab-active' : '' ); ?>">
 				<?php esc_html_e( 'SureForms', 'duplicate-killer' ); ?>
-				<span class="dk-new-badge"><?php esc_html_e( 'Beta', 'duplicate-killer' ); ?></span>
+			</a>
+			
+			<a
+				href="?page=duplicateKiller&tab=kadence"
+				class="nav-tab dk-nav-tab-new <?php echo esc_attr( $active_tab === 'kadence' ? 'nav-tab-active' : '' ); ?>"
+			>
+				<?php esc_html_e( 'Kadence Forms', 'duplicate-killer' ); ?>
+				<span class="dk-new-badge"><?php esc_html_e( 'New', 'duplicate-killer' ); ?></span>
 			</a>
 			
 			<a href="?page=duplicateKiller&tab=woocommerce" class="nav-tab <?php echo esc_attr($active_tab == 'woocommerce' ? 'nav-tab-active' : ''); ?>">
@@ -784,7 +804,11 @@ function duplicateKiller_display_page() {
 				settings_fields( 'MetForm_page' );
 				duplicateKiller_do_settings_sections( 'MetForm_page' );
 				submit_button();
-			}elseif ( $active_tab === 'sureforms' ) {
+			} elseif ( $active_tab === 'kadence' ) {
+				settings_fields( 'Kadence_page' );
+				duplicateKiller_do_settings_sections( 'Kadence_page' );
+				submit_button();
+			} elseif ( $active_tab === 'sureforms' ) {
 				settings_fields( 'SureForms_page' );
 				duplicateKiller_do_settings_sections( 'SureForms_page' );
 				submit_button();

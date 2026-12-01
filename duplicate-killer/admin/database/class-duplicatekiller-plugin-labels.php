@@ -14,6 +14,7 @@ class DuplicateKiller_Plugin_Labels {
 			'NinjaForms'   => 'Ninja Forms',
 			'Ninja Forms'  => 'Ninja Forms',
 			'FluentForms'  => 'Fluent Forms',
+			'Kadence'      => 'Kadence Forms',
 			'WooCommerce'  => 'WooCommerce',
 		);
 

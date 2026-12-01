@@ -38,6 +38,20 @@ class DuplicateKiller_Submission_Value_Renderer {
 			return $this->render_metform( $form_value );
 		}
 		
+		if ( 'Kadence' === $plugin ) {
+			$labels = $this->get_kadence_labels( $form_name );
+			$out    = '';
+
+			foreach ( (array) $form_value as $key => $value ) {
+				$out .= $this->render_modal_row(
+					$labels[ $key ] ?? (string) $key,
+					$value
+				);
+			}
+
+			return $out;
+		}
+		
 		if ( 'SureForms' === $plugin ) {
 			$labels = $this->get_sureforms_labels( $form_name );
 			$out    = '';
@@ -64,6 +78,10 @@ class DuplicateKiller_Submission_Value_Renderer {
 		$sureforms_labels = 'SureForms' === $plugin
 			? $this->get_sureforms_labels( $form_name ) : array();
 
+		if ( 'Kadence' === $plugin ) {
+			$sureforms_labels = $this->get_kadence_labels( $form_name );
+		}
+		
 		if ( ! is_array( $form_value ) || empty( $form_value ) ) {
 			return '<span class="dk-db-muted">No preview</span>';
 		}
@@ -457,6 +475,24 @@ class DuplicateKiller_Submission_Value_Renderer {
 		}
 
 		return strlen( $value );
+	}
+	
+	/**
+	 * Resolve display labels without changing stored Kadence field names.
+	 */
+	private function get_kadence_labels( string $form_name ): array {
+		if (
+			! function_exists( 'duplicateKiller_kadence_get_schema' ) ||
+			! preg_match( '/\.([0-9]+)$/D', $form_name, $matches )
+		) {
+			return array();
+		}
+
+		return array_column(
+			duplicateKiller_kadence_get_schema( (int) $matches[1] ),
+			'label',
+			'id'
+		);
 	}
 	
 	private function get_sureforms_labels( string $form_name ): array {
